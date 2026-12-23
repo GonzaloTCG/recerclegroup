@@ -12,6 +12,27 @@
     b.style.setProperty('--rcl-y', e.clientY - r.top + 'px');
   }, { passive: true });
 
+  // Vídeo de marca: se crea al pulsar, así no pesa nada en la carga
+  addEventListener('click', e => {
+    const btn = e.target.closest?.('.rcl-film-play');
+    if (!btn) return;
+    const box = btn.parentElement, d = box.dataset;
+    const v = document.createElement('video');
+    v.src = innerWidth * Math.min(devicePixelRatio, 2) > 1400 ? d.src : d.srcSmall;
+    v.controls = v.playsInline = true;
+    v.title = d.title;
+    if (d.track) {
+      const t = document.createElement('track');
+      Object.assign(t, { kind: 'captions', src: d.track, srclang: d.lang, label: d.trackLabel });
+      v.append(t);
+    }
+    box.classList.add('is-on');
+    box.style.clipPath = 'none';
+    btn.replaceWith(v);
+    v.focus();
+    v.play().catch(() => {});
+  });
+
   if (calm) return;
 
   // Transición entre páginas: recuerda dónde se hizo clic
@@ -210,7 +231,16 @@
       });
 
       // Imágenes
+      all('.rcl-film').forEach(el => tasks.push(() => {
+        if (el.classList.contains('is-on')) return false;
+        const r = el.getBoundingClientRect();
+        if (r.top > vh * 1.1 || r.bottom < 0) return false;
+        const q = Math.min(1, Math.max(0, (vh - r.top) / (r.height * .55 + vh * .1)));
+        el.style.clipPath = q < 1 ? `circle(${(14 + 58 * q).toFixed(1)}%)` : 'none';
+        return false;
+      }));
       all('img').forEach(el => {
+        if (el.closest('.rcl-film')) return;
         const full = el.parentElement === page;
         if (full) {
           const y0 = parseFloat(css(el).objectPosition.split(' ')[1]) || 50;
@@ -248,7 +278,7 @@
     }
 
     // Cabecera: la C da una vuelta y media de arriba abajo
-    const cta = document.querySelectorAll('.elementor-158 li.rcl-cta');
+    const cta = document.querySelectorAll('.elementor-location-header li.rcl-cta');
     let turn = 0;
     tasks.push(y => {
       const goal = 540 * y / Math.max(1, root.scrollHeight - vh);
@@ -258,7 +288,7 @@
     });
 
     // Pie: el logotipo se compone letra a letra y la C completa su giro
-    const logo = document.querySelector('.elementor-159 a.e-image-link-base');
+    const logo = document.querySelector('.elementor-location-footer a.e-image-link-base');
     const src = logo?.querySelector('img')?.src;
     if (src && below(logo)) fetch(src).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
       const d = t.match(/ d="([^"]+)"/)[1];

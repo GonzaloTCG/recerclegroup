@@ -9,8 +9,27 @@ body .elementor .Button-dark,body .elementor .Button-sky{
 body .elementor .Button-dark:is(:hover,:focus-visible){--rcl-fill:340px;background-color:var(--ink)}
 body .elementor .Button-sky:is(:hover,:focus-visible){--rcl-fill:340px;background-color:var(--sky)}
 
+/* Selector de idioma */
+.elementor-location-header li.rcl-lang>a{font-weight:600!important}
+
+/* Vídeo de marca: portada con botón; el archivo sólo se descarga al pulsar */
+.elementor-widget-html:has(.rcl-film){width:100%;max-width:none}
+.rcl-film{position:relative;aspect-ratio:16/9;max-height:min(88vh,860px);width:100%;overflow:hidden;background:var(--ink)}
+.rcl-film img,.rcl-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rcl-film video{object-fit:contain;background:var(--ink)}
+body .rcl-film .rcl-film-play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:none;cursor:pointer;color:var(--ink)}
+.rcl-film-play span{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(16px,3.4vw,48px);padding:25px 32px 25px 92px;border-radius:999px;background:#fff;font:600 18px/1.2 Figtree,sans-serif}
+.rcl-film-play svg{position:absolute;z-index:1;left:calc(clamp(20px,4vw,56px) + 18px);bottom:calc(clamp(16px,3.4vw,48px) + 7px);width:56px;height:58px;overflow:visible}
+.rcl-film-c{fill:var(--ink);transform-box:fill-box;transform-origin:50% 50%;transition:rotate .9s cubic-bezier(.3,.8,.2,1)}
+.rcl-film-play:is(:hover,:focus-visible) .rcl-film-c{rotate:360deg}
+.rcl-film-play i{position:absolute;z-index:1;left:calc(clamp(20px,4vw,56px) + 40px);bottom:calc(clamp(16px,3.4vw,48px) + 29px);width:13px;height:15px;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
+.rcl-film-play b{font-weight:400;margin-left:8px}
+.rcl-film-play:focus-visible{outline:4px solid var(--ink);outline-offset:-10px}
+/* En el móvil la portada se ve entera, con el botón debajo */
+@media(max-width:767px){.rcl-film:not(.is-on){aspect-ratio:auto;height:calc(56.25vw + 96px);background:var(--sky)}.rcl-film img{height:56.25vw}}
+
 /* La C de la cabecera gira con el avance de la página */
-.elementor-158 li.rcl-cta>a::after{rotate:var(--rcl-turn,0deg)}
+.elementor-location-header li.rcl-cta>a::after{rotate:var(--rcl-turn,0deg)}
 
 @media (prefers-reduced-motion:no-preference){
   /* Cambio de página: la nueva se abre en círculo desde el clic */
@@ -66,7 +85,7 @@ body .elementor .Button-sky:is(:hover,:focus-visible){--rcl-fill:340px;backgroun
 @keyframes rcl-pulse{0%{opacity:1;transform:scale(.15)}100%{opacity:0;transform:scale(1)}}
 
 /* Logotipo del pie, letra a letra */
-.elementor-159 a.e-image-link-base.rcl-logo{background:none;-webkit-mask:none;mask:none;position:relative;overflow:hidden}
+.elementor-location-footer a.e-image-link-base.rcl-logo{background:none;-webkit-mask:none;mask:none;position:relative;overflow:hidden}
 .rcl-logo svg{position:absolute;inset:0;width:100%;height:100%}
 .rcl-logo .rcl-l{fill:#fff;transform:translateY(110%);transform-box:view-box;transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--i)*70ms)}
 .rcl-logo.rcl-in .rcl-l{transform:none}
