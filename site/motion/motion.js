@@ -12,24 +12,38 @@
     b.style.setProperty('--rcl-y', e.clientY - r.top + 'px');
   }, { passive: true });
 
-  // Vídeo de marca: se crea al pulsar, así no pesa nada en la carga
+  // Vídeo de marca: la ventana se crea al pulsar, así no pesa nada en la carga
   addEventListener('click', e => {
-    const btn = e.target.closest?.('.rcl-film-play');
+    const btn = e.target.closest?.('.rcl-film-open');
     if (!btn) return;
-    const box = btn.parentElement, d = box.dataset;
-    const v = document.createElement('video');
+    const d = btn.dataset, box = document.createElement('dialog'), v = document.createElement('video');
+    const x = document.createElement('button'), r = btn.getBoundingClientRect();
+    box.className = 'rcl-film-box';
+    box.setAttribute('aria-label', d.title);
+    box.style.setProperty('--at', `${r.left + r.width / 2}px ${r.top + r.height / 2}px`);
     v.src = innerWidth * Math.min(devicePixelRatio, 2) > 1400 ? d.src : d.srcSmall;
     v.controls = v.playsInline = true;
     v.title = d.title;
-    if (d.track) {
-      const t = document.createElement('track');
-      Object.assign(t, { kind: 'captions', src: d.track, srclang: d.lang, label: d.trackLabel });
-      v.append(t);
-    }
-    box.classList.add('is-on');
-    box.style.clipPath = 'none';
-    btn.replaceWith(v);
-    v.focus();
+    const t = document.createElement('track');
+    Object.assign(t, { kind: 'captions', src: d.track, srclang: d.lang, label: d.trackLabel });
+    v.append(t);
+    x.type = 'button';
+    x.setAttribute('aria-label', d.close);
+    box.append(v, x);
+    document.body.append(box);
+    const close = () => {
+      if (box.classList.contains('is-closing')) return;
+      v.pause();
+      box.classList.add('is-closing');
+      if (calm) box.close();
+      else setTimeout(() => box.close(), 380);
+    };
+    x.addEventListener('click', close);
+    v.addEventListener('ended', close);
+    box.addEventListener('click', ev => { if (ev.target === box) close(); });
+    box.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
+    box.addEventListener('close', () => { box.remove(); btn.focus({ preventScroll: true }); });
+    box.showModal();
     v.play().catch(() => {});
   });
 
@@ -231,16 +245,7 @@
       });
 
       // Imágenes
-      all('.rcl-film').forEach(el => tasks.push(() => {
-        if (el.classList.contains('is-on')) return false;
-        const r = el.getBoundingClientRect();
-        if (r.top > vh * 1.1 || r.bottom < 0) return false;
-        const q = Math.min(1, Math.max(0, (vh - r.top) / (r.height * .55 + vh * .1)));
-        el.style.clipPath = q < 1 ? `circle(${(14 + 58 * q).toFixed(1)}%)` : 'none';
-        return false;
-      }));
       all('img').forEach(el => {
-        if (el.closest('.rcl-film')) return;
         const full = el.parentElement === page;
         if (full) {
           const y0 = parseFloat(css(el).objectPosition.split(' ')[1]) || 50;
