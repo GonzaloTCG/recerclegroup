@@ -30,7 +30,6 @@ body .rcl-film-box button{position:absolute;top:20px;right:20px;width:56px;heigh
 .rcl-film-box button::before,.rcl-film-box button::after{content:"";position:absolute;left:17px;top:27px;width:22px;height:2.5px;background:var(--ink);rotate:45deg}
 .rcl-film-box button::after{rotate:-45deg}
 .rcl-film-box button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-html:has(.rcl-film-box[open]){overflow:hidden;scrollbar-gutter:stable}
 @media(prefers-reduced-motion:no-preference){
   .rcl-film-box[open]{animation:rcl-film-in .65s cubic-bezier(.65,0,.2,1) both}
   .rcl-film-box.is-closing{animation:rcl-film-out .4s cubic-bezier(.65,0,.2,1) both}

@@ -41,6 +41,7 @@
     x.addEventListener('click', close);
     v.addEventListener('ended', close);
     box.addEventListener('click', ev => { if (ev.target === box) close(); });
+    ['wheel', 'touchmove'].forEach(n => box.addEventListener(n, ev => { if (n === 'wheel' || ev.target !== v) ev.preventDefault(); }, { passive: false }));
     box.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
     box.addEventListener('close', () => { box.remove(); btn.focus({ preventScroll: true }); });
     box.showModal();
