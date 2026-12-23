@@ -12,41 +12,44 @@
     b.style.setProperty('--rcl-y', e.clientY - r.top + 'px');
   }, { passive: true });
 
-  // Vídeo de marca: la ventana se crea al pulsar, así no pesa nada en la carga
+  // Vídeo de marca. La ventana es un pop-up de Elementor (Plantillas > Pop-ups) que abre el enlace .rcl-film-open.
+  // Aquí se abre, se marca de dónde sale el círculo y se pone en marcha o se para el vídeo.
   addEventListener('click', e => {
     const btn = e.target.closest?.('.rcl-film-open');
     if (!btn) return;
-    const d = btn.dataset, box = document.createElement('dialog'), v = document.createElement('video');
-    const x = document.createElement('button'), r = btn.getBoundingClientRect();
-    box.className = 'rcl-film-box';
-    box.setAttribute('aria-label', d.title);
-    box.style.setProperty('--at', `${r.left + r.width / 2}px ${r.top + r.height / 2}px`);
-    v.src = innerWidth * Math.min(devicePixelRatio, 2) > 1400 ? d.src : d.srcSmall;
-    v.controls = v.playsInline = true;
-    v.title = d.title;
-    const t = document.createElement('track');
-    Object.assign(t, { kind: 'captions', src: d.track, srclang: d.lang, label: d.trackLabel });
-    v.append(t);
-    x.type = 'button';
-    x.setAttribute('aria-label', d.close);
-    box.append(v, x);
-    document.body.append(box);
-    const close = () => {
-      if (box.classList.contains('is-closing')) return;
-      v.pause();
-      box.classList.add('is-closing');
-      if (calm) box.close();
-      else setTimeout(() => box.close(), 380);
+    const r = btn.getBoundingClientRect();
+    root.style.setProperty('--rcl-at', `${r.left + r.width / 2}px ${r.top + r.height / 2}px`);
+    const open = () => {
+      try {
+        window.elementorFrontend.documentsManager.documents[btn.dataset.popup].showModal();
+        return true;
+      } catch { return false; }
     };
-    x.addEventListener('click', close);
-    v.addEventListener('ended', close);
-    box.addEventListener('click', ev => { if (ev.target === box) close(); });
-    ['wheel', 'touchmove'].forEach(n => box.addEventListener(n, ev => { if (n === 'wheel' || ev.target !== v) ev.preventDefault(); }, { passive: false }));
-    box.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
-    box.addEventListener('close', () => { box.remove(); btn.focus({ preventScroll: true }); });
-    box.showModal();
+    if (open()) return e.preventDefault();
+    // Elementor aún está cargando: se espera un poco. Si no llega, el enlace abre el propio vídeo
+    if (document.readyState === 'complete') return;
+    e.preventDefault();
+    const until = performance.now() + 5000;
+    const wait = setInterval(() => {
+      if (open()) return clearInterval(wait);
+      if (performance.now() < until) return;
+      clearInterval(wait);
+      location.href = btn.href;
+    }, 100);
+  });
+  const film = e => {
+    const id = e.detail?.id;
+    return id && document.querySelector(`#elementor-popup-modal-${id} video[data-src]`);
+  };
+  addEventListener('elementor/popup/show', e => {
+    const v = film(e);
+    if (!v) return;
+    if (!v.src) v.src = innerWidth * Math.min(devicePixelRatio, 2) > 1400 ? v.dataset.src : v.dataset.srcSmall;
+    v.onended = () => window.elementorFrontend.documentsManager.documents[e.detail.id].getModal().hide();
+    v.currentTime = 0;
     v.play().catch(() => {});
   });
+  addEventListener('elementor/popup/hide', () => document.querySelectorAll('video[data-src]').forEach(v => v.pause()));
 
   if (calm) return;
 
@@ -117,7 +120,9 @@
     };
 
     if (page) {
-      const all = s => [...page.querySelectorAll(s)];
+      // El bloque de cierre (mapa) vive en la plantilla del pie, igual en todas las páginas
+      const closing = document.querySelector('.elementor-location-footer section');
+      const all = s => [page, closing].flatMap(r => r ? [...r.querySelectorAll(s)] : []);
       const boxes = all('[data-e-type=e-flexbox]').map(el => ({ el, s: css(el) }));
 
       // Portada: anillos que se trazan y órbita con el lema

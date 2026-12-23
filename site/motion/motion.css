@@ -12,7 +12,7 @@ body .elementor .Button-sky:is(:hover,:focus-visible){--rcl-fill:340px;backgroun
 /* Selector de idioma */
 .elementor-location-header li.rcl-lang>a{font-weight:600!important}
 
-/* Vídeo de marca: botón en la cabecera de la portada y ventana que se abre en círculo desde él */
+/* Vídeo de marca: botón de la portada. La ventana es el pop-up de Elementor "Recercle - Vídeo" */
 .elementor-widget-html:has(.rcl-film-open){width:auto;max-width:none}
 body .rcl-film-open{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:6px 28px 6px 14px;border:2px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font:600 17px/1.2 Figtree,sans-serif;cursor:pointer;transition:background .25s,color .25s}
 body .rcl-film-open:is(:hover,:focus-visible){background:var(--paper);color:var(--ink)}
@@ -22,20 +22,6 @@ body .rcl-film-open:is(:hover,:focus-visible){background:var(--paper);color:var(
 .rcl-film-open path{fill:currentColor;transform-box:fill-box;transform-origin:50% 50%;transition:rotate .9s cubic-bezier(.3,.8,.2,1)}
 .rcl-film-open:is(:hover,:focus-visible) path{rotate:360deg}
 .rcl-film-open i::after{content:"";position:absolute;left:16px;top:15px;width:10px;height:12px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-.rcl-film-box{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(13 14 16/.84);--at:50% 50%}
-.rcl-film-box[open]{display:grid;place-items:center}
-.rcl-film-box::backdrop{background:none}
-.rcl-film-box video{width:min(92vw,1280px,calc((100dvh - 176px)*16/9));aspect-ratio:16/9;display:block;background:var(--ink)}
-body .rcl-film-box button{position:absolute;top:20px;right:20px;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--sky);cursor:pointer}
-.rcl-film-box button::before,.rcl-film-box button::after{content:"";position:absolute;left:17px;top:27px;width:22px;height:2.5px;background:var(--ink);rotate:45deg}
-.rcl-film-box button::after{rotate:-45deg}
-.rcl-film-box button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(prefers-reduced-motion:no-preference){
-  .rcl-film-box[open]{animation:rcl-film-in .65s cubic-bezier(.65,0,.2,1) both}
-  .rcl-film-box.is-closing{animation:rcl-film-out .4s cubic-bezier(.65,0,.2,1) both}
-}
-@keyframes rcl-film-in{from{clip-path:circle(0 at var(--at))}to{clip-path:circle(150% at var(--at))}}
-@keyframes rcl-film-out{from{clip-path:circle(150% at var(--at))}to{clip-path:circle(0 at var(--at))}}
 
 /* La C de la cabecera gira con el avance de la página */
 .elementor-location-header li.rcl-cta>a::after{rotate:var(--rcl-turn,0deg)}

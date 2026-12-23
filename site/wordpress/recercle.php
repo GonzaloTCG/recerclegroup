@@ -189,3 +189,14 @@ add_filter( 'wp_content_img_tag', function ( $img ) {
 	$first = false;
 	return str_replace( '<img', '<img ' . $extra, $img );
 }, 20 );
+
+/** El mapa de cierre está en la plantilla del pie, que no pasa por el filtro anterior. */
+add_filter( 'elementor/frontend/the_content', function ( $html ) {
+	return preg_replace_callback( '/<img\b[^>]*\/world-map\.[^>]*>/', function ( $m ) {
+		$img = $m[0];
+		if ( false === strpos( $img, ' loading=' ) ) {
+			$img = str_replace( '<img', '<img loading="lazy" decoding="async"', $img );
+		}
+		return rcl_is_es() ? preg_replace( '/ alt="[^"]*"/', ' alt="' . esc_attr( RCL_ALT_ES['world-map'] ) . '"', $img ) : $img;
+	}, $html );
+}, 30 );
