@@ -20,8 +20,10 @@
     const r = btn.getBoundingClientRect();
     root.style.setProperty('--rcl-at', `${r.left + r.width / 2}px ${r.top + r.height / 2}px`);
     const open = () => {
+      const popup = window.elementorFrontend?.documentsManager?.documents?.[btn.dataset.popup];
+      if (!popup?.elementHTML) return false; // sin esto Elementor aún no lo ha preparado y saldría vacío
       try {
-        window.elementorFrontend.documentsManager.documents[btn.dataset.popup].showModal();
+        popup.showModal();
         return true;
       } catch { return false; }
     };
@@ -29,7 +31,7 @@
     // Elementor aún está cargando: se espera un poco. Si no llega, el enlace abre el propio vídeo
     if (document.readyState === 'complete') return;
     e.preventDefault();
-    const until = performance.now() + 5000;
+    const until = performance.now() + 8000;
     const wait = setInterval(() => {
       if (open()) return clearInterval(wait);
       if (performance.now() < until) return;

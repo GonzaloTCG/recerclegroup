@@ -17,7 +17,7 @@ body .elementor .Button-sky:is(:hover,:focus-visible){--rcl-fill:340px;backgroun
 body .rcl-film-open{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:6px 28px 6px 14px;border:2px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font:600 17px/1.2 Figtree,sans-serif;cursor:pointer;transition:background .25s,color .25s}
 body .rcl-film-open:is(:hover,:focus-visible){background:var(--paper);color:var(--ink)}
 .rcl-film-open:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.rcl-film-open i{position:relative;width:40px;height:41px;flex:none}
+.rcl-film-open i{font-style:normal;position:relative;width:40px;height:41px;flex:none}
 .rcl-film-open svg{width:100%;height:100%;overflow:visible;display:block}
 .rcl-film-open path{fill:currentColor;transform-box:fill-box;transform-origin:50% 50%;transition:rotate .9s cubic-bezier(.3,.8,.2,1)}
 .rcl-film-open:is(:hover,:focus-visible) path{rotate:360deg}
