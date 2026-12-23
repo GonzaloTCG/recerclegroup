@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "recercle-elementor": {
+      "type": "http",
+      "url": "https://dutiful-plum-goose-69.hostingersite.com/wp-json/mcp/mcp-adapter-default-server",
+      "headers": {
+        "Authorization": "Basic ${RECERCLE_WP_BASIC_AUTH}"
+      }
+    }
+  }
+}
